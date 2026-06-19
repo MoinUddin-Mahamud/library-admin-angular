@@ -1,0 +1,299 @@
+<div class="report-wrapper">
+
+  <!-- ── Toolbar ── -->
+  <div class="toolbar-bar no-print">
+    <div class="tb-left">
+      <button class="btn-back" (click)="back()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:14px; height:14px; margin-right:5px; vertical-align:middle;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>Back to Reports
+      </button>
+      @if (grn) {
+        <span class="tb-title">Goods Received Note &nbsp;<strong>{{ grnNum }}</strong></span>
+      }
+    </div>
+    <div class="tb-right">
+      @if (grn) {
+        <button class="btn-print" (click)="print()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:15px; height:15px; margin-right:5px; vertical-align:middle;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 19.164 12.3 14.94M16.28 14.94l5.58 4.224m-5.58-4.224V11.25M12.3 14.94V11.25m0 0a2.25 2.25 0 0 0 2.25-2.25M12.3 11.25a2.25 2.25 0 0 1-2.25-2.25M12.3 9.75V3m0 0a2.25 2.25 0 0 0-2.25 2.25M12.3 3a2.25 2.25 0 0 1 2.25 2.25m0 0a2.25 2.25 0 0 0 2.25-2.25M14.55 5.25v2.25M12.3 7.5v2.25M10.05 5.25v2.25" />
+          </svg>Print
+        </button>
+        <button class="btn-download" (click)="downloadPdf()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:15px; height:15px; margin-right:5px; vertical-align:middle;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>Download PDF
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="skeleton-report">
+      <div class="skeleton-bar sk-header"></div>
+      <div class="skeleton-info-row">
+        <div class="skeleton-bar sk-info"></div>
+        <div class="skeleton-bar sk-info"></div>
+        <div class="skeleton-bar sk-info"></div>
+      </div>
+      <div class="skeleton-bar sk-table-header"></div>
+      @for (row of [1,2,3,4,5]; track row) {
+        <div class="skeleton-bar sk-table-row"></div>
+      }
+      <div class="skeleton-bar sk-footer"></div>
+    </div>
+  }
+  @if (error) {
+    <div class="state-box state-error">
+      {{ error }}
+      <button class="btn-retry" (click)="retry()">Retry</button>
+    </div>
+  }
+
+  @if (!loading && grn) {
+
+    <!-- ── Filter / View Controls ── -->
+    <div class="filter-section no-print">
+      <div class="search-group">
+        <select [(ngModel)]="itemSearchType" (ngModelChange)="updateFiltered()" class="search-type">
+          @for (o of itemSearchOptions; track o.value) {
+            <option [value]="o.value">{{ o.label }}</option>
+          }
+        </select>
+        <div class="search-box">
+          <input type="text" placeholder="Filter items…" [value]="searchQuery"
+                 (input)="onSearch($any($event.target).value)" />
+          @if (searchQuery) { <span class="sc">{{ filteredItems.length }}</span> }
+        </div>
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode==='detail'"  (click)="setView('detail')">Detail</button>
+        <button [class.active]="viewMode==='preview'" (click)="setView('preview')">Preview</button>
+        <button [class.active]="viewMode==='list'"    (click)="setView('list')">List</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         REPORT PAGE — only this is printed
+         ═══════════════════════════════════ -->
+    <div class="report-page">
+
+      <!-- Header -->
+      <div class="rpt-header">
+        <div class="rh-left">
+          <div class="org-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:28px; height:28px; color:white;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <div class="org-info">
+            <div class="org-name">LightHouse</div>
+            <div class="org-sub">Procurement &amp; Inventory Department</div>
+            <div class="org-tag">Official Goods Receipt Document</div>
+          </div>
+        </div>
+        <div class="rh-right">
+          <div class="doc-type">GOODS RECEIVED NOTE</div>
+          <div class="doc-num">{{ grnNum }}</div>
+          <div class="doc-date">{{ grn.receivedDate ? (grn.receivedDate | date:'mediumDate') : (today | date:'mediumDate') }}</div>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <span class="sb-label">Status:</span>
+        <span class="gs-pill {{ statusCls(grn.status) }}">{{ grn.status || 'Pending' }}</span>
+        @if (grn.notes) {
+          <span class="sb-sep">·</span>
+          <span class="sb-note">{{ grn.notes }}</span>
+        }
+      </div>
+
+      <!-- Info strip -->
+      <div class="info-strip">
+        <div class="info-cell">
+          <span class="ic-label">Received By</span>
+          <span class="ic-value">{{ grn.receivedBy || '—' }}</span>
+        </div>
+        <div class="info-cell">
+          <span class="ic-label">PO Reference</span>
+          <span class="ic-value mono">{{ poNum }}</span>
+        </div>
+        <div class="info-cell">
+          <span class="ic-label">Received Date</span>
+          <span class="ic-value">{{ grn.receivedDate ? (grn.receivedDate | date:'dd MMM yyyy') : '—' }}</span>
+        </div>
+        <div class="info-cell">
+          <span class="ic-label">Vehicle No.</span>
+          <span class="ic-value">{{ grn.vehicleNumber || '—' }}</span>
+        </div>
+        <div class="info-cell">
+          <span class="ic-label">Delivery Person</span>
+          <span class="ic-value">{{ grn.deliveryPersonName || '—' }}</span>
+        </div>
+        <div class="info-cell info-cell-accent">
+          <span class="ic-label">Total Received</span>
+          <span class="ic-value mono">{{ totQty }} copies</span>
+        </div>
+      </div>
+
+      <!-- ── DETAIL VIEW ── -->
+      @if (viewMode === 'detail') {
+        <div class="view-body">
+          <div class="sec-header">
+            <h3>Received Items</h3>
+            <span class="pill-count">{{ filteredItems.length }} item(s)</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="rpt-table">
+              <thead>
+                <tr>
+                  <th class="cn">#</th>
+                  <th>Book Title</th>
+                  <th>Edition</th>
+                  <th class="cn">Qty Received</th>
+                  <th>Shelf</th>
+                  <th>PO Ref</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of filteredItems; track item.grnItemId; let i = $index) {
+                  <tr [class.alt]="i%2===0">
+                    <td class="cn muted">{{ i+1 }}</td>
+                    <td class="bold">{{ item.bookTitle || '—' }}</td>
+                    <td class="muted">{{ item.edition || '—' }}</td>
+                    <td class="cn"><span class="tag-green">{{ item.quantity || 0 }}</span></td>
+                    <td>{{ item.shelfCode || '—' }}</td>
+                    <td class="muted mono">{{ item.pO_Number || '—' }}</td>
+                  </tr>
+                }
+                @if (filteredItems.length===0) {
+                  <tr><td colspan="6"><div class="empty">No items match your search.</div></td></tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" class="tr bold" style="padding-right:8px">TOTAL</td>
+                  <td class="cn bold green">{{ totQty }}</td>
+                  <td colspan="2" class="muted" style="font-size:11px">copies received</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="gt-block">
+            <div class="gt-row"><span>Total Book Titles</span><span class="mono">{{ grn.items?.length||0 }}</span></div>
+            <div class="gt-row"><span>Total Copies Accepted</span><span class="mono">{{ totAccepted }}</span></div>
+            @if (totRejected > 0) {
+              <div class="gt-row"><span>Rejected</span><span class="mono red">{{ totRejected }}</span></div>
+            }
+            <div class="gt-row gt-final"><span>Grand Total Received</span><span class="mono">{{ totQty }} copies</span></div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="ss-item"><span class="ss-val green">{{ totQty }}</span><span class="ss-lbl">Received</span></div>
+            <div class="ss-sep">|</div>
+            <div class="ss-item"><span class="ss-val green">{{ totAccepted }}</span><span class="ss-lbl">Accepted</span></div>
+            <div class="ss-sep">|</div>
+            <div class="ss-item"><span class="ss-val red">{{ totRejected }}</span><span class="ss-lbl">Rejected</span></div>
+            <div class="ss-sep">|</div>
+            <div class="ss-item">
+              <span class="ss-val" [class.green]="acceptRate===100" [class.red]="acceptRate<80">
+                {{ acceptRate | number:'1.1-1' }}%
+              </span>
+              <span class="ss-lbl">Acceptance</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ── PREVIEW VIEW ── -->
+      @if (viewMode === 'preview') {
+        <div class="view-body">
+          <div class="sec-header"><h3>GRN Summary</h3></div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="sc-num">{{ grn.items?.length||0 }}</div><div class="sc-lbl">Book Titles</div></div>
+            <div class="stat-card"><div class="sc-num green">{{ totQty }}</div><div class="sc-lbl">Copies Received</div></div>
+            <div class="stat-card"><div class="sc-num">{{ acceptRate | number:'1.1-1' }}%</div><div class="sc-lbl">Acceptance Rate</div></div>
+            <div class="stat-card stat-card-accent"><div class="sc-num" style="font-size:13px">{{ poNum }}</div><div class="sc-lbl">Purchase Order</div></div>
+          </div>
+          <div class="prog-section">
+            <div class="prog-label"><span>Goods Acceptance Rate</span><span class="green">{{ acceptRate | number:'1.1-1' }}%</span></div>
+            <div class="prog-track"><div class="prog-fill" [style.width.%]="acceptRate"></div></div>
+            <div class="prog-info">
+              <strong>{{ totAccepted }}</strong> accepted of <strong>{{ totQty }}</strong> received
+              @if (totRejected>0) { · <strong class="red">{{ totRejected }}</strong> rejected }
+            </div>
+          </div>
+          <div class="gt-block" style="margin-top:16px">
+            <div class="gt-row"><span>Total Book Titles</span><span class="mono">{{ grn.items?.length||0 }}</span></div>
+            <div class="gt-row"><span>Total Copies Accepted</span><span class="mono">{{ totAccepted }}</span></div>
+            <div class="gt-row gt-final"><span>Grand Total Received</span><span class="mono">{{ totQty }} copies</span></div>
+          </div>
+          <div class="sec-header" style="margin-top:16px"><h3>Items by Shelf</h3></div>
+          <div class="list-rows">
+            @for (item of grn.items; track item.grnItemId) {
+              <div class="list-row" style="padding:8px 14px">
+                <div class="lr-meta">
+                  <span>{{ item.bookTitle||'—' }}</span>
+                  <span><b>Qty:</b> <span class="green bold">{{ item.quantity }}</span></span>
+                  <span><b>Shelf:</b> {{ item.shelfCode||'—' }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ── LIST VIEW ── -->
+      @if (viewMode === 'list') {
+        <div class="view-body">
+          <div class="sec-header"><h3>Item List</h3><span class="pill-count">{{ filteredItems.length }} item(s)</span></div>
+          <div class="list-rows">
+            @for (item of filteredItems; track item.grnItemId) {
+              <div class="list-row">
+                <div class="lr-head">
+                  <span class="lr-title">{{ item.bookTitle||'—' }}</span>
+                  <span class="tag-blue">{{ item.edition||'N/A' }}</span>
+                </div>
+                <div class="lr-meta">
+                  <span><b>Qty:</b> <span class="green">{{ item.quantity||0 }}</span></span>
+                  <span><b>Shelf:</b> {{ item.shelfCode||'—' }}</span>
+                  <span><b>PO Ref:</b> <span class="mono">{{ item.pO_Number||'—' }}</span></span>
+                </div>
+              </div>
+            }
+            @if (filteredItems.length===0) { <div class="empty">No items found.</div> }
+          </div>
+          <div class="gt-block" style="margin-top:16px">
+            <div class="gt-row"><span>Total Book Titles</span><span class="mono">{{ grn.items?.length||0 }}</span></div>
+            <div class="gt-row gt-final"><span>Grand Total Received</span><span class="mono">{{ totQty }} copies</span></div>
+          </div>
+        </div>
+      }
+
+      <hr class="divider" />
+
+      <!-- Signatures -->
+      <div class="sig-row">
+        <div class="sig-block"><div class="sig-line"></div><div class="sig-lbl">Received By</div><div class="sig-sub">{{ grn.receivedBy||'_______________' }}</div></div>
+        <div class="sig-block"><div class="sig-line"></div><div class="sig-lbl">Verified By</div></div>
+        <div class="sig-block"><div class="sig-line"></div><div class="sig-lbl">Delivery Person</div><div class="sig-sub">{{ grn.deliveryPersonName||'_______________' }}</div></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="rpt-footer">
+        <div><div class="ft-main">LightHouse</div><div class="ft-sub">Procurement &amp; Inventory · Generated {{ today | date:'medium' }}</div></div>
+        <div class="tc"><div class="ft-ref">{{ grnNum }}</div><div class="ft-sub">Document Reference</div></div>
+        <div class="tr"><div class="ft-main">Goods Received Note</div><div class="ft-sub">Page 1 of 1 · Confidential</div></div>
+      </div>
+
+    </div><!-- /report-page -->
+
+    <div class="action-bar no-print">
+      <button class="btn-back" (click)="back()">✕ Back</button>
+      <button class="btn-print" (click)="print()">Save PDF</button>
+    </div>
+  }
+
+</div>

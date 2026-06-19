@@ -1,0 +1,111 @@
+<div class="container">
+  <div class="header">
+    <h2>Borrowing & Circulation</h2>
+    <div class="header-actions">
+      <button (click)="triggerUpdateOverdue()" class="btn-overdue" [disabled]="updatingOverdue">
+        @if (updatingOverdue) {
+          <svg class="spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Updating...
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Update Overdue
+        }
+      </button>
+      <a routerLink="/admin/circulation/request" class="btn-add">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        New Request
+      </a>
+    </div>
+  </div>
+
+  <div class="borrowing-toolbar">
+    <div class="search-wrapper">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.637 10.636Z" />
+      </svg>
+      <input type="text" [(ngModel)]="searchTerm" (input)="refresh()"
+        placeholder="Search member, book, barcode..." class="search-input-field" />
+    </div>
+    
+    <div class="status-tabs-container">
+      @for (s of statusOptions; track s) {
+        <button class="status-tab-btn" [class.active]="statusFilter === s"
+          (click)="statusFilter = s; refresh()">{{ s }}</button>
+      }
+    </div>
+  </div>
+
+  @if (error) { <div class="alert-error">{{ error }}</div> }
+  @if (loading) { <div class="alert-info">Loading...</div> }
+  @if (!loading && filtered.length === 0 && !error) {
+    <div class="alert-warning">No borrowing records found for the selected filter.</div>
+  }
+
+  @if (!loading && filtered.length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th class="sortable" (click)="sortBy('borrowingId')"># {{ icon('borrowingId') }}</th>
+          <th class="sortable" (click)="sortBy('memberName')">Member {{ icon('memberName') }}</th>
+          <th class="sortable" (click)="sortBy('bookTitle')">Book {{ icon('bookTitle') }}</th>
+          <th>Barcode</th>
+          <th class="sortable" (click)="sortBy('requestedDate')">Requested {{ icon('requestedDate') }}</th>
+          <th class="sortable" (click)="sortBy('dueDate')">Due Date {{ icon('dueDate') }}</th>
+          <th class="sortable" (click)="sortBy('status')">Status {{ icon('status') }}</th>
+          <th>Fine</th>
+          <th style="width: 130px; text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of paged; track item.borrowingId) {
+          <tr [ngClass]="{ 'row-overdue': item.status === 'Overdue', 'row-pending': item.status === 'Pending' }">
+            <td><strong>#{{ item.borrowingId }}</strong></td>
+            <td>{{ item.memberName || '—' }}</td>
+            <td>{{ item.bookTitle || '—' }}</td>
+            <td><code>{{ item.barcode || '—' }}</code></td>
+            <td>{{ item.requestedDate | date:'mediumDate' }}</td>
+            <td>{{ item.dueDate ? (item.dueDate | date:'mediumDate') : '—' }}</td>
+            <td><span [class]="getStatusBadgeClass(item.status)">{{ item.status }}</span></td>
+            <td>
+              @if (item.fineAmount && item.fineAmount > 0) {
+                <span [class]="item.finePaid ? 'badge-returned' : 'badge-overdue'">
+                  ৳{{ item.fineAmount | number:'1.2-2' }}
+                  {{ item.finePaid ? '✓' : '⚠' }}
+                </span>
+              } @else { <span class="text-muted">—</span> }
+            </td>
+            <td class="table-actions-cell">
+              <button (click)="viewDetail(item.borrowingId)" class="btn-action-icon btn-action-info" title="View Details">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+              </button>
+              @if (item.status === 'Pending') {
+                <button (click)="approve(item)" class="btn-action-icon btn-action-approve" title="Approve Request">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                </button>
+                <button (click)="reject(item)" class="btn-action-icon btn-action-reject" title="Reject Request">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <app-pagination [currentPage]="currentPage" [totalItems]="filtered.length" [pageSize]="pageSize"
+      (pageChanged)="onPageChanged($event)" (pageSizeChanged)="onPageSizeChanged($event)">
+    </app-pagination>
+  }
+</div>

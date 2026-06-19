@@ -1,0 +1,39 @@
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# Angular cache
+/.angular/cache
+
+# IDEs and editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.idea/
+.history/*
+*.launch
+*.sublime-workspace
+
+# Miscellaneous
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+npm-debug.log
+yarn-error.log
+
+# OS
+.DS_Store
+Thumbs.db

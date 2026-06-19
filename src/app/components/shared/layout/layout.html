@@ -1,0 +1,233 @@
+<div class="admin-wrapper">
+
+  <!-- Mobile Header (visible only on small screens) -->
+  <header class="mobile-header no-print">
+    <button type="button" class="btn-toggle-sidebar" (click)="toggleSidebar()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:24px; height:24px;">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+    <span class="mobile-brand">⚡ LightHouse</span>
+  </header>
+
+  <!-- Sidebar Backdrop on Mobile -->
+  @if (mobileSidebarOpen) {
+    <div class="sidebar-backdrop no-print" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="sidebar" [class.mobile-open]="mobileSidebarOpen">
+    <div class="sidebar-header">
+      <div class="sh-brand-row">
+        <h1>⚡ LightHouse</h1>
+        <button type="button" class="btn-close-sidebar no-print" (click)="closeSidebar()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:20px; height:20px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p>Library Management System</p>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="avatar-svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+        </svg>
+      </div>
+      <div class="user-info">
+        <span class="user-email">{{ userEmail }}</span>
+        <span class="user-role">{{ userRole }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <!-- Dashboard (visible to all authenticated users) -->
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21.75h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21.75h8.25" />
+          </svg>
+        </span>
+        Dashboard
+      </a>
+
+      <!-- ── LOCATION ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian', 'Staff']">
+        <button class="nav-section-toggle" (click)="toggle('location')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25s-7.5-4.108-7.5-11.25A7.5 7.5 0 1 1 19.5 10.5Z" />
+              </svg>
+            </span>
+            Location
+          </span>
+          <span class="section-arrow" [class.open]="sections['location']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['location']">
+          <a routerLink="/admin/location/tree"     routerLinkActive="active" class="nav-item child">Location Tree</a>
+          <a routerLink="/admin/location/floors"   routerLinkActive="active" class="nav-item child">Floors</a>
+          <a routerLink="/admin/location/sections" routerLinkActive="active" class="nav-item child">Sections</a>
+          <a routerLink="/admin/location/racks"    routerLinkActive="active" class="nav-item child">Racks</a>
+          <a routerLink="/admin/location/shelves"  routerLinkActive="active" class="nav-item child">Shelves</a>
+        </div>
+      </ng-container>
+
+      <!-- ── CATALOG ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian', 'Staff']">
+        <button class="nav-section-toggle" (click)="toggle('catalog')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
+              </svg>
+            </span>
+            Catalog
+          </span>
+          <span class="section-arrow" [class.open]="sections['catalog']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['catalog']">
+          <a routerLink="/admin/item-categories" routerLinkActive="active" class="nav-item child">Item Categories</a>
+          <a routerLink="/admin/sub-categories"  routerLinkActive="active" class="nav-item child">Sub Categories</a>
+          <a routerLink="/admin/authors"         routerLinkActive="active" class="nav-item child">Authors</a>
+          <a routerLink="/admin/publishers"      routerLinkActive="active" class="nav-item child">Publishers</a>
+          <a routerLink="/admin/books"           routerLinkActive="active" class="nav-item child">Books</a>
+          <a routerLink="/admin/book-editions"   routerLinkActive="active" class="nav-item child">Book Editions</a>
+          <a routerLink="/admin/physical-copies" routerLinkActive="active" class="nav-item child">Physical Copies</a>
+        </div>
+      </ng-container>
+
+      <!-- ── MEMBERS ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian']">
+        <button class="nav-section-toggle" (click)="toggle('members')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+              </svg>
+            </span>
+            Members
+          </span>
+          <span class="section-arrow" [class.open]="sections['members']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['members']">
+          <a routerLink="/admin/membership-types" routerLinkActive="active" class="nav-item child">Membership Types</a>
+          <a routerLink="/admin/fine-rules"       routerLinkActive="active" class="nav-item child">Fine Rules</a>
+          <a routerLink="/admin/members"          routerLinkActive="active" class="nav-item child">Members</a>
+        </div>
+      </ng-container>
+
+      <!-- ── CIRCULATION ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian', 'Staff']">
+        <button class="nav-section-toggle" (click)="toggle('circulation')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+            </span>
+            Circulation
+          </span>
+          <span class="section-arrow" [class.open]="sections['circulation']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['circulation']">
+          <a routerLink="/admin/circulation"         routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" class="nav-item child">Borrowing List</a>
+          <a routerLink="/admin/circulation/request" routerLinkActive="active" class="nav-item child">New Request</a>
+          <a routerLink="/admin/payments"     routerLinkActive="active" class="nav-item child">Payments</a>
+          <a routerLink="/admin/reservations" routerLinkActive="active" class="nav-item child">Reservations</a>
+        </div>
+      </ng-container>
+
+      <!-- ── ACQUISITIONS ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian']">
+        <button class="nav-section-toggle" (click)="toggle('acquisitions')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+              </svg>
+            </span>
+            Acquisitions
+          </span>
+          <span class="section-arrow" [class.open]="sections['acquisitions']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['acquisitions']">
+          <a routerLink="/admin/suppliers"       routerLinkActive="active" class="nav-item child">Suppliers</a>
+          <a routerLink="/admin/purchase-orders" routerLinkActive="active" class="nav-item child">Purchase Orders</a>
+        </div>
+      </ng-container>
+
+      <!-- ── INVENTORY ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian']">
+        <button class="nav-section-toggle" (click)="toggle('inventory')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+              </svg>
+            </span>
+            Inventory
+          </span>
+          <span class="section-arrow" [class.open]="sections['inventory']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['inventory']">
+          <a routerLink="/admin/grn" routerLinkActive="active" class="nav-item child">GRN</a>
+        </div>
+      </ng-container>
+      
+      <!-- ── REPORTS ── -->
+      <ng-container *appHasRole="['Admin', 'Librarian']">
+        <button class="nav-section-toggle" (click)="toggle('reports')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 19.164 12.3 14.94M16.28 14.94l5.58 4.224m-5.58-4.224V11.25M12.3 14.94V11.25m0 0a2.25 2.25 0 0 0 2.25-2.25M12.3 11.25a2.25 2.25 0 0 1-2.25-2.25M12.3 9.75V3m0 0a2.25 2.25 0 0 0-2.25 2.25M12.3 3a2.25 2.25 0 0 1 2.25 2.25m0 0a2.25 2.25 0 0 0 2.25-2.25M14.55 5.25v2.25M12.3 7.5v2.25M10.05 5.25v2.25" />
+              </svg>
+            </span>
+            Reports
+          </span>
+          <span class="section-arrow" [class.open]="sections['reports']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['reports']">
+          <a routerLink="/admin/reports" routerLinkActive="active" class="nav-item child">Reports Center</a>
+        </div>
+      </ng-container>
+
+      <!-- ── SYSTEM ── -->
+      <ng-container *appHasRole="['Admin']">
+        <button class="nav-section-toggle" (click)="toggle('system')">
+          <span class="section-label">
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+            </span>
+            System
+          </span>
+          <span class="section-arrow" [class.open]="sections['system']">›</span>
+        </button>
+        <div class="nav-group" [class.expanded]="sections['system']">
+          <a routerLink="/admin/role-manager" routerLinkActive="active" class="nav-item child">Role Manager</a>
+        </div>
+      </ng-container>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <button (click)="logout()" class="btn-logout">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="logout-svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+        </svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <app-toast></app-toast>
+    <router-outlet></router-outlet>
+  </main>
+</div>
